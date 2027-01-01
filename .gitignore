@@ -4,3 +4,5 @@ __pycache__/
 data/
 .pytest_cache/
 .DS_Store
+household_power_consumption.txt
+.pytest_tmp/

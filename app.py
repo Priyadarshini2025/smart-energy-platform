@@ -16,6 +16,9 @@ st.title("⚡ Smart Energy Monitoring & Analytics Platform")
 st.sidebar.header("Data source")
 uploaded = st.sidebar.file_uploader("Upload CSV (timestamp, device, kwh)", type="csv")
 
+REAL_CSV = "sample_data/real_readings.csv"
+use_real = st.sidebar.checkbox("Use real dataset (UCI household)")
+
 if uploaded is not None:
     raw = pd.read_csv(uploaded)
     if not {"timestamp", "device", "kwh"}.issubset(raw.columns):
@@ -23,6 +26,8 @@ if uploaded is not None:
         st.stop()
     raw["timestamp"] = pd.to_datetime(raw["timestamp"])
     df = raw
+elif use_real and os.path.exists(REAL_CSV):
+    df = pd.read_csv(REAL_CSV, parse_dates=["timestamp"])
 else:
     df = load_data()
 
