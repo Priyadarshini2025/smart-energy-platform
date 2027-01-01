@@ -12,11 +12,11 @@ if not os.path.exists(DB_NAME):
 st.set_page_config(page_title="Smart Energy Platform", layout="wide")
 st.title("⚡ Smart Energy Monitoring & Analytics Platform")
 
-# ---------- Data source: SQLite (default) or uploaded CSV ----------
+# ---------- Data source ----------
+REAL_CSV = "sample_data/real_readings.csv"
+
 st.sidebar.header("Data source")
 uploaded = st.sidebar.file_uploader("Upload CSV (timestamp, device, kwh)", type="csv")
-
-REAL_CSV = "sample_data/real_readings.csv"
 use_real = st.sidebar.checkbox("Use real dataset (UCI household)")
 
 if uploaded is not None:
@@ -29,6 +29,8 @@ if uploaded is not None:
 elif use_real and os.path.exists(REAL_CSV):
     df = pd.read_csv(REAL_CSV, parse_dates=["timestamp"])
 else:
+    if use_real:
+        st.sidebar.warning("Real dataset file not found. Using simulated data.")
     df = load_data()
 
 df = add_time_columns(df)
@@ -40,10 +42,12 @@ st.sidebar.download_button(
     mime="text/csv",
 )
 
-# ---------- Filter ----------
+# ---------- Filters ----------
 devices = st.sidebar.multiselect(
     "Select devices", df["device"].unique(), default=df["device"].unique()
 )
+budget = st.sidebar.number_input("Monthly budget (₹)", min_value=100,
+                                 value=5000, step=500)
 df = df[df["device"].isin(devices)]
 
 if df.empty:
@@ -58,6 +62,18 @@ c3.metric("Monthly Estimate", f"{estimate_monthly_consumption(df):.0f} kWh")
 c4.metric("Next Week Forecast", f"{predict_next_week(df):.1f} kWh")
 st.info(f"Peak usage hour: {peak_hour(df)}:00")
 
+# ---------- Budget alert ----------
+status = budget_status(df, budget)
+st.progress(min(status["percent"] / 100, 1.0))
+msg = (f"Projected monthly cost: ₹{status['projected_cost']:.0f} "
+       f"({status['percent']:.0f}% of your ₹{budget} budget)")
+if status["level"] == "over":
+    st.error("🚨 Over budget! " + msg)
+elif status["level"] == "warning":
+    st.warning("⚠️ Close to your budget. " + msg)
+else:
+    st.success("✅ Within budget. " + msg)
+
 # ---------- Charts ----------
 st.subheader("Daily Consumption")
 st.plotly_chart(px.line(daily_usage(df), x="date", y="kwh"), width="stretch")
@@ -71,6 +87,31 @@ with right:
     st.subheader("Average Usage by Hour")
     st.plotly_chart(px.bar(hourly_pattern(df), x="hour", y="kwh"),
                     width="stretch")
+
+# ---------- Forecast ----------
+st.subheader("📈 7-Day Forecast (Regression Model)")
+result = forecast_next_week(df)
+if result is None:
+    st.info("The forecast model needs at least 21 days of data.")
+else:
+    hist = daily_usage(df).copy()
+    hist["date"] = pd.to_datetime(hist["date"])
+    hist["type"] = "Actual"
+    fc = result["forecast"].copy()
+    fc["type"] = "Forecast"
+    st.plotly_chart(
+        px.line(pd.concat([hist, fc]), x="date", y="kwh", color="type"),
+        width="stretch",
+    )
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Model error (MAE)", f"{result['mae']:.1f} kWh/day")
+    m2.metric("Model error (MAPE)", f"{result['mape']:.1f} %")
+    m3.metric("Baseline error (simple average)",
+              f"{result['baseline_mae']:.1f} kWh/day")
+    if result["mae"] < result["baseline_mae"]:
+        st.success("The regression model beats the simple-average baseline.")
+    else:
+        st.info("The simple average did as well or better on this data.")
 
 # ---------- Anomalies ----------
 st.subheader("🚨 Unusual Consumption Days")
