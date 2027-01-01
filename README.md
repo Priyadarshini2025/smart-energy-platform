@@ -10,8 +10,8 @@ An interactive dashboard that monitors household electricity consumption,
 detects abnormal usage with machine learning, forecasts the next 7 days,
 and warns when the projected monthly cost exceeds a budget.
 
-![Dashboard](<img width="1920" height="3497" alt="Screenshot 2027-01-01 113815" src="https://github.com/user-attachments/assets/d580108e-9a2b-46a4-9d87-26633caf9fa8" />
-)
+![Dashboard]<img width="1920" height="3497" alt="Screenshot 2027-01-01 113815" src="https://github.com/user-attachments/assets/c64c265a-c057-4e0d-8c23-d36970ea8eba" />
+
 
 ---
 
@@ -150,16 +150,16 @@ On every push, the workflow in `.github/workflows/ci.yml`:
 2. runs the Pytest suite,
 3. builds the Docker image.
 
-![GitHub Actions](<img width="1908" height="902" alt="Screenshot 2027-01-01 114804" src="https://github.com/user-attachments/assets/ce7d9f02-7bd0-40fa-9a60-88fb112f13f0" />
-)
+![GitHub Actions]<img width="1908" height="902" alt="Screenshot 2027-01-01 114804" src="https://github.com/user-attachments/assets/13c08714-8e59-4750-b3c3-f9c8ce796b72" />
+
 
 ### Jenkins
 
 The `Jenkinsfile` defines a pipeline with four stages:
 **Checkout → Install Dependencies → Run Tests → Build Docker Image**.
 
-![Jenkins pipeline](<img width="1920" height="1080" alt="Screenshot 2027-01-01 112642" src="https://github.com/user-attachments/assets/a04861c7-19ea-4554-873e-f95e99032d5c" />
-)
+![Jenkins pipeline]<img width="1920" height="1080" alt="Screenshot 2027-01-01 112642" src="https://github.com/user-attachments/assets/52f921c3-9225-427c-b76c-d2652269b32a" />
+
 
 ---
 
